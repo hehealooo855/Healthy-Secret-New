@@ -1,0 +1,8 @@
+id,name,price,img,desc,stok,category
+1,Nasi Soto,30000,Soto.jpeg,Ayam suwir vegan kuah kuning rempah.,50,berat
+2,Nasi Liwet,30000,Liwet.jpeg,Nasi gurih santan tempe orek sambal.,20,berat
+3,Mie Sop Medan,25000,Misop.jpeg,Mie kuning & bihun kuah kaldu rempah.,100,berat
+4,Nasi Bakar,25000,NasiBakar.jpeg,Nasi bakar wangi isi jamur suwir.,0,berat
+5,Onigiri,18000,Onigiri.jpeg,Nasi kepal ala Jepang isi tuna vegan.,30,snack
+6,Takoyaki,40000,Takoyaki.jpeg,Bola tepung Jepang isi octopus vegan.,15,snack
+7,Nasi Chasio,25000,VeganChasio.jpeg,Nasi putih dengan irisan chasio madu.,25,berat

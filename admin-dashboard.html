@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Command Center - Healthy Secret</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+    <style>
+        :root {
+            --dark-bg: #0f172a;
+            --panel-bg: #1e293b;
+            --primary: #3b82f6;
+            --accent: #d4af37; /* Emas Healthy Secret */
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body { background-color: var(--dark-bg); color: var(--text-main); font-family: 'Poppins', sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* SIDEBAR */
+        .sidebar { width: 260px; background-color: var(--panel-bg); display: flex; flex-direction: column; padding: 20px 0; border-right: 1px solid #334155; }
+        .sidebar-brand { text-align: center; padding-bottom: 20px; border-bottom: 1px solid #334155; margin-bottom: 20px; }
+        .sidebar-brand h4 { color: var(--accent); font-weight: 700; margin: 0; letter-spacing: 1px; }
+        .sidebar-brand p { font-size: 11px; color: var(--success); font-family: 'JetBrains Mono', monospace; margin: 0; }
+        
+        .nav-link { color: var(--text-muted); padding: 12px 25px; display: flex; align-items: center; gap: 12px; font-size: 14px; text-decoration: none; transition: 0.3s; cursor: pointer; border-left: 3px solid transparent; }
+        .nav-link:hover, .nav-link.active { color: #fff; background-color: rgba(59, 130, 246, 0.1); border-left-color: var(--primary); }
+        .nav-link.danger { margin-top: auto; color: var(--danger); }
+        .nav-link.danger:hover { background-color: rgba(239, 68, 68, 0.1); border-left-color: var(--danger); }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; overflow-y: auto; padding: 30px 40px; }
+        
+        /* TOP BAR */
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #334155; }
+        .server-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-family: 'JetBrains Mono', monospace; background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 6px 15px; border-radius: 50px; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .pulse { width: 8px; height: 8px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* TAB PANELS */
+        .tab-pane { display: none; animation: fadeIn 0.4s ease; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CARDS */
+        .stat-card { background: var(--panel-bg); border: 1px solid #334155; border-radius: 12px; padding: 20px; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .stat-card h6 { color: var(--text-muted); font-size: 13px; margin-bottom: 10px; }
+        .stat-card h3 { font-size: 28px; font-weight: 700; margin: 0; }
+
+        /* FORMS & INPUTS (Dark Mode) */
+        .form-label { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+        .form-control, .form-select { background-color: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 8px; padding: 12px; font-size: 14px; }
+        .form-control:focus, .form-select:focus { background-color: #0f172a; border-color: var(--primary); color: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        
+        .code-output { background-color: #000; border: 1px solid #334155; color: var(--success); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 15px; border-radius: 8px; word-break: break-all; min-height: 100px; }
+
+        /* AUDIT TERMINAL */
+        .terminal { background-color: #000; border: 1px solid #334155; border-radius: 10px; padding: 20px; height: 350px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+        .log-line { margin-bottom: 8px; border-bottom: 1px dashed #222; padding-bottom: 5px; }
+        .log-time { color: #888; }
+        .log-ip { color: var(--primary); }
+        .log-warning { color: var(--accent); }
+        .log-danger { color: var(--danger); }
+        .log-success { color: var(--success); }
+
+        .btn-cyber { background-color: var(--primary); color: white; font-weight: 600; padding: 10px 20px; border-radius: 8px; border: none; transition: 0.3s; }
+        .btn-cyber:hover { background-color: #2563eb; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4>Healthy Secret</h4>
+            <p>Admin Security Portal</p>
+        </div>
+        
+        <a class="nav-link active" onclick="switchTab('dashboard', this)">
+            <span>📊</span> Dashboard
+        </a>
+        <a class="nav-link" onclick="switchTab('crypto', this)">
+            <span>🔐</span> Kriptografi (AES)
+        </a>
+        <a class="nav-link" onclick="switchTab('signature', this)">
+            <span>✍️</span> Digital Signature
+        </a>
+        <a class="nav-link" onclick="switchTab('audit', this)">
+            <span>📜</span> Audit Trail Logs
+        </a>
+        
+        <hr style="border-color: #334155; margin: 15px 25px;">
+        <p style="padding: 0 25px; font-size: 11px; color: #888; margin-bottom: 5px; font-weight: bold;">EXTERNAL TOOLS</p>
+        
+        <a href="admin-stego.html" class="nav-link"><span>🕵️</span> Tool Steganografi</a>
+        <a href="admin-vault.html" class="nav-link"><span>🗄️</span> Brankas Stego-Vault</a>
+
+        <a href="admin-login.html" class="nav-link danger mt-auto">
+            <span>🚪</span> Logout & Lock
+        </a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="topbar">
+            <div>
+                <h4 class="fw-bold mb-1">Selamat Datang, Super Admin</h4>
+                <p class="text-muted small m-0">Sesi dilindungi oleh AES-256 & JWT Token</p>
+            </div>
+            <div class="server-status">
+                <div class="pulse"></div>
+                SERVER STATUS: SECURE (100%)
+            </div>
+        </div>
+
+        <div id="tab-dashboard" class="tab-pane active">
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h6>Total Pre-Order (Aktif)</h6>
+                        <h3 class="text-white">124</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h6>XSS Attack Blocked</h6>
+                        <h3 style="color: var(--success);">18</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h6>Brute Force Attempts</h6>
+                        <h3 style="color: var(--accent);">5</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="border-color: var(--danger);">
+                        <h6>Failed Login Lockouts</h6>
+                        <h3 style="color: var(--danger);">2</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <h5 class="fw-bold mb-3">Arsitektur Keamanan Saat Ini</h5>
+                <ul class="text-muted" style="line-height: 1.8; font-size: 14px;">
+                    <li><span class="text-success">✔</span> <b>Visual Puzzle CAPTCHA</b> aktif pada form masuk.</li>
+                    <li><span class="text-success">✔</span> <b>Rate Limiting (Anti-Brute Force)</b> memblokir IP setelah 3x gagal.</li>
+                    <li><span class="text-success">✔</span> <b>Sanitasi Input XSS</b> aktif di form PO dan Chatbot.</li>
+                    <li><span class="text-success">✔</span> <b>Chatbot AI</b> terenkripsi secara otomatis menuju Dashboard.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tab-crypto" class="tab-pane">
+            <h5 class="fw-bold mb-4">Panel Kriptografi (AES-256)</h5>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="stat-card h-100">
+                        <h6 class="text-white fw-bold mb-3 border-bottom border-secondary pb-2">Enkripsi Data (Encrypt)</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Teks Rahasia Asli (Plaintext)</label>
+                            <textarea id="plainText" class="form-control" rows="3" placeholder="Masukkan laporan rahasia..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kunci Rahasia (Secret Key)</label>
+                            <input type="password" id="encKey" class="form-control" value="HealthySecret2026">
+                        </div>
+                        <button onclick="encryptData()" class="btn-cyber w-100 mb-3">🔒 Proses Enkripsi</button>
+                        <div class="code-output" id="cipherResult">Hasil Ciphertext akan muncul di sini...</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="stat-card h-100">
+                        <h6 class="text-white fw-bold mb-3 border-bottom border-secondary pb-2">Dekripsi Data (Decrypt)</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Teks Sandi (Ciphertext)</label>
+                            <textarea id="cipherInput" class="form-control" rows="3" placeholder="Masukkan U2FsdGVkX1..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kunci Rahasia (Secret Key)</label>
+                            <input type="password" id="decKey" class="form-control" placeholder="Masukkan kunci pemecah...">
+                        </div>
+                        <button onclick="decryptData()" class="btn-cyber w-100 mb-3" style="background-color: var(--success);">🔓 Proses Dekripsi</button>
+                        <div class="code-output" id="plainResult" style="color: #fff;">Hasil Teks Asli akan muncul di sini...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-signature" class="tab-pane">
+            <h5 class="fw-bold mb-4">Simulasi Digital Signature (SHA-256)</h5>
+            <div class="stat-card">
+                <p class="text-muted small mb-4">Fungsi ini digunakan untuk memastikan <b>Integritas Data</b>. Jika dokumen kontrak diubah satu huruf saja, nilai Hash akan berubah drastis, membuktikan bahwa dokumen telah dimanipulasi.</p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Isi Dokumen / Kontrak PO</label>
+                            <textarea id="docInput" class="form-control" rows="5" oninput="generateSignature()">Telah diterima pesanan atas nama Budi sebanyak 10 Nasi Soto dengan total Rp 300.000.</textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Nilai Hash Dokumen (SHA-256)</label>
+                            <div class="code-output" id="hashOutput" style="font-size: 11px; padding: 20px;"></div>
+                        </div>
+                        <div class="alert alert-dark border-secondary small text-warning">
+                            Coba ubah angka "10 Nasi Soto" menjadi "11" di kolom dokumen, dan perhatikan bagaimana nilai Hash berubah total (Avalanche Effect).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-audit" class="tab-pane">
+            <h5 class="fw-bold mb-4">Security Audit Trail (Real-time Logs)</h5>
+            <div class="terminal" id="terminalLog">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SISTEM NAVIGASI TAB SPA
+        // ==========================================
+        function switchTab(tabId, element) {
+            // Hapus active class dari semua menu
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            // Tampilkan tab yang dipilih
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            if(tabId === 'signature') generateSignature();
+        }
+
+        // ==========================================
+        // 2. LOGIKA KRIPTOGRAFI (AES-256)
+        // ==========================================
+        function encryptData() {
+            const text = document.getElementById('plainText').value;
+            const key = document.getElementById('encKey').value;
+            if(!text || !key) return alert("Teks dan Kunci harus diisi!");
+            
+            // AES Encryption
+            const encrypted = CryptoJS.AES.encrypt(text, key).toString();
+            document.getElementById('cipherResult').innerText = encrypted;
+            addAuditLog("Admin melakukan Enkripsi AES-256 pada dokumen.", "SUCCESS");
+        }
+
+        function decryptData() {
+            const cipher = document.getElementById('cipherInput').value;
+            const key = document.getElementById('decKey').value;
+            if(!cipher || !key) return alert("Cipher dan Kunci harus diisi!");
+            
+            try {
+                // AES Decryption
+                const decryptedBytes = CryptoJS.AES.decrypt(cipher, key);
+                const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+                
+                if(decryptedText) {
+                    document.getElementById('plainResult').innerText = decryptedText;
+                    document.getElementById('plainResult').style.color = "var(--success)";
+                    addAuditLog("Admin berhasil mendekripsi ciphertext.", "SUCCESS");
+                } else {
+                    throw new Error("Wrong Key");
+                }
+            } catch (error) {
+                document.getElementById('plainResult').innerText = "ERROR: Decryption Failed. Kunci Salah atau Data Rusak (Integrity Compromised).";
+                document.getElementById('plainResult').style.color = "var(--danger)";
+                addAuditLog("Gagal mendekripsi! Deteksi percobaan kunci yang salah.", "DANGER");
+            }
+        }
+
+        // ==========================================
+        // 3. LOGIKA DIGITAL SIGNATURE (SHA-256)
+        // ==========================================
+        function generateSignature() {
+            const docText = document.getElementById('docInput').value;
+            // Generate SHA-256 Hash
+            const hash = CryptoJS.SHA256(docText).toString();
+            document.getElementById('hashOutput').innerText = hash;
+        }
+
+        // ==========================================
+        // 4. SIMULASI AUDIT TRAIL LOGS
+        // ==========================================
+        const logs = [
+            { time: "10:05:12", ip: "192.168.1.10", msg: "Sistem Healthy Secret dimulai. Memuat modul keamanan...", status: "SUCCESS" },
+            { time: "10:15:33", ip: "114.122.45.99", msg: "Deteksi input <script> pada Helpdesk. Dibersihkan oleh XSS Sanitizer.", status: "WARNING" },
+            { time: "11:20:05", ip: "203.44.12.11", msg: "Percobaan OTP salah 3 kali pada akun 'Budi'. Akses dikunci 30 detik.", status: "DANGER" },
+            { time: "12:00:00", ip: "Server", msg: "Cadangan basis data terenkripsi berhasil dibuat.", status: "SUCCESS" }
+        ];
+
+        const terminal = document.getElementById('terminalLog');
+
+        function renderLogs() {
+            terminal.innerHTML = "";
+            logs.forEach(log => {
+                let colorClass = log.status === "SUCCESS" ? "log-success" : (log.status === "WARNING" ? "log-warning" : "log-danger");
+                terminal.innerHTML += `
+                    <div class="log-line">
+                        <span class="log-time">[${log.time}]</span> 
+                        <span class="log-ip">[IP: ${log.ip}]</span> 
+                        <span class="${colorClass}">[${log.status}]</span> ${log.msg}
+                    </div>
+                `;
+            });
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function addAuditLog(msg, status) {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0') + ":" + now.getSeconds().toString().padStart(2, '0');
+            logs.push({ time: timeStr, ip: "127.0.0.1 (Admin)", msg: msg, status: status });
+            renderLogs();
+        }
+
+        // Inisialisasi awal
+        window.onload = () => {
+            renderLogs();
+            generateSignature();
+            addAuditLog("Admin Super berhasil masuk ke Dashboard Edisi Keamanan.", "SUCCESS");
+        };
+
+    </script>
+</body>
+</html>
